@@ -99,6 +99,20 @@ def test_tool_analyze_window(files):
     assert abs(res["duration_s"] - 3.0) < 0.05
 
 
+@pytest.mark.parametrize("line,is_fake", [
+    ("Altyazı M.K.", True),
+    ("MÜZİK ÇALIYOR", True),
+    ("Şarkı çalıyor", True),
+    ("Thanks for watching!", True),
+    ("Üstüne titrerim sonsuza kadar", False),
+    ("Hello Claude. This is a test of your new ear.", False),
+])
+def test_hallucination_filter(line, is_fake):
+    from mcp_ear.transcribe import _HALLUCINATIONS
+
+    assert bool(_HALLUCINATIONS.search(line)) is is_fake
+
+
 def test_tool_spectrogram_returns_png(files):
     caption, img = server.spectrogram(files["scale"], start=0.5, duration=2.0)
     assert "Spectrogram" in caption

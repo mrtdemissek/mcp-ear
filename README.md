@@ -26,7 +26,7 @@ The spectrogram tool returns an image like this (waveform on top; time → right
 | Tool | What it does |
 |---|---|
 | `audio_info` | Duration, sample rate, channels, format |
-| `listen` | Speech → text with timestamps (optional per-word timing), auto language detection |
+| `listen` | Speech or sung lyrics → text with timestamps (optional per-word timing), auto language detection. `mode`: `speech`, `music` or `auto` (switches to music mode when the voice filter would discard most of a song). Known Whisper hallucinations ("Thanks for watching", subtitle credits) are filtered out |
 | `analyze` | Loudness & dynamics, silences, tempo & beat steadiness, pitch range & common notes, key estimate, energy per frequency band, plain-language hints |
 | `melody` | The note sequence (e.g. `C4 D4 E4 F4 G4`) with timing and tuning in cents |
 | `spectrogram` | PNG image: waveform + mel spectrogram + pitch contour |
@@ -76,7 +76,7 @@ Then use `mcp-ear` as the command in the configs above (no `args`).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MCP_EAR_WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3`, `large-v3-turbo`. Bigger = more accurate, slower |
+| `MCP_EAR_WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3`, `large-v3-turbo`. Bigger = more accurate, slower. For songs and non-English speech, `medium` or larger is noticeably better |
 | `MCP_EAR_DEVICE` | `auto` | `auto`, `cpu` or `cuda`. With `auto`, a GPU is used when available; if the CUDA libraries are missing it falls back to CPU by itself |
 | `MCP_EAR_COMPUTE_TYPE` | `default` (`int8` on CPU) | Passed to faster-whisper |
 
@@ -85,6 +85,7 @@ In Claude Desktop, set them with an `"env": { "MCP_EAR_WHISPER_MODEL": "medium" 
 ## Honest limitations
 
 - It **analyzes** sound; it doesn't *experience* it. The plain-language hints ("speech-like", "noise-like", "steady pulse") are heuristics, and the model is told to treat them as guesses.
+- Sung lyrics are much harder than speech: expect misheard words, especially with the `small` model. In our test on a live acoustic Turkish song, `medium` got most lines right or nearly right but still misheard some words.
 - `melody` works best on a single voice or instrument. On a full band mix you get the most prominent line, not a full transcription.
 - Key and tempo estimates can be off by an octave (60 vs 120 BPM) or land on the relative key (C major vs A minor).
 - It doesn't yet recognize sound *events* (dog bark, doorbell, applause), separate speakers, or listen to a live microphone. See the roadmap.

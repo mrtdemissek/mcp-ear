@@ -43,8 +43,8 @@ def audio_info(path: str) -> dict:
 @mcp.tool()
 def listen(path: str, language: str | None = None, model: str | None = None,
            word_timestamps: bool = False, start: float = 0.0,
-           duration: float | None = None) -> dict:
-    """Transcribe the speech in an audio file (local Whisper, works offline after first download).
+           duration: float | None = None, mode: str = "auto") -> dict:
+    """Transcribe the speech or sung lyrics in an audio file (local Whisper, offline after first download).
 
     Args:
         path: Absolute path to the audio file.
@@ -54,11 +54,13 @@ def listen(path: str, language: str | None = None, model: str | None = None,
         word_timestamps: Include per-word timings and confidence.
         start: Seconds to skip from the beginning.
         duration: Seconds to transcribe (omit for the rest of the file).
+        mode: "speech" (recordings of people talking), "music" (singing over instruments),
+            or "auto" (default: tries speech, switches to music if most audio was filtered out).
     """
     from .transcribe import transcribe
 
     return transcribe(path, language=language, model=model, word_timestamps=word_timestamps,
-                      start=start, duration=duration)
+                      start=start, duration=duration, mode=mode)
 
 
 @mcp.tool()

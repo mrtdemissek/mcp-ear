@@ -16,7 +16,7 @@ Her şey kendi bilgisayarınızda çalışır. API anahtarı gerekmez ve hiçbir
 | Araç | Ne yapar |
 |---|---|
 | `audio_info` | Süre, örnekleme hızı, kanal sayısı, biçim |
-| `listen` | Konuşmayı zaman damgalarıyla metne çevirir, dili kendisi tanır |
+| `listen` | Konuşmayı ya da şarkı sözlerini zaman damgalarıyla metne çevirir, dili kendisi tanır. Şarkılarda kendiliğinden "müzik modu"na geçer. Whisper'ın uydurduğu bilinen satırları ("Altyazı …", "Müzik çalıyor") ayıklar |
 | `analyze` | Ses seviyesi, sessizlikler, tempo, perde aralığı, ton tahmini, frekans bantları, sade dilde ipuçları |
 | `melody` | Nota dizisi (ör. Do Re Mi → `C4 D4 E4`), zamanlama ve sapma (cent) |
 | `spectrogram` | PNG görüntü: dalga formu + mel spektrogram + perde çizgisi |
@@ -64,6 +64,7 @@ Claude Desktop'ı yeniden başlatın ve ondan bir dosyayı tam yoluyla dinlemesi
 ## Dürüst sınırlar
 
 - Ses **ölçülür**, *hissedilmez*. "Konuşmaya benziyor", "gürültü gibi" gibi ipuçları tahmindir.
+- Şarkı sözleri konuşmadan çok daha zordur, bazı kelimeler yanlış duyulabilir. Canlı akustik bir Türkçe şarkıyla yaptığımız testte `medium` modeli satırların çoğunu doğru ya da doğruya çok yakın çıkardı, ama yine de bazı kelimeleri yanlış duydu.
 - `melody` tek ses ya da tek enstrümanda en iyi sonucu verir.
 - Ses olaylarını (köpek havlaması, kapı zili, alkış) henüz tanımaz, konuşmacıları ayırt etmez ve canlı mikrofonu dinlemez. Bunlar yol haritasında.
 
