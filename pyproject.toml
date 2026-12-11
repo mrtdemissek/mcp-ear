@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-ear"
-version = "0.1.0"
-description = "An ear for AI assistants: an MCP server that lets Claude (and other MCP clients) listen to audio files — transcribe speech, analyze music and sound, and see spectrograms."
+version = "0.2.0"
+description = "An ear for AI assistants: an MCP server that lets Claude (and other MCP clients) listen like a person — recognize everyday sounds, read emotion and voice condition, transcribe speech, and perceive loudness, harshness, space and motion."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-keywords = ["mcp", "claude", "audio", "speech-to-text", "whisper", "music-analysis", "spectrogram"]
+keywords = ["mcp", "claude", "audio", "speech-to-text", "whisper", "music-analysis", "spectrogram", "sound-event-detection", "audioset", "yamnet", "speech-emotion-recognition", "psychoacoustics", "voice-quality"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Multimedia :: Sound/Audio :: Analysis",
@@ -23,10 +23,15 @@ dependencies = [
   "librosa>=0.10.2",
   "matplotlib>=3.7",
   "faster-whisper>=1.0.0",
+  "scipy>=1.10",
+  "h5py>=3.8",
+  "praat-parselmouth>=0.4.3",
 ]
 
 [project.optional-dependencies]
+mic = ["sounddevice>=0.4.6"]
 dev = ["pytest>=8"]
+train = ["scikit-learn>=1.3"]
 
 [project.scripts]
 mcp-ear = "mcp_ear.server:main"
