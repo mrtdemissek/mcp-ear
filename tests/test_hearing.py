@@ -248,3 +248,17 @@ def test_tool_errors_are_readable():
 
     with pytest.raises(server.ToolError, match="File not found"):
         server.hear_voice("/no/such/file.wav")
+
+
+def test_no_startle_from_file_start():
+    rng = np.random.default_rng(5)
+    y = np.concatenate([np.zeros(int(0.05 * SR)), rng.standard_normal(3 * SR) * 0.3])
+    assert P.startles(y, SR) == []
+
+
+def test_generic_label_counts_toward_category_share():
+    names = yamnet.class_names()
+    scores = np.zeros((10, len(names)))
+    scores[:, names.index("Music")] = 0.99  # music, nothing more specific
+    out = sounds.summarize(np.arange(10) * yamnet.PATCH_HOP_S, scores)
+    assert out["categories_pct_of_time"].get("music") == 100

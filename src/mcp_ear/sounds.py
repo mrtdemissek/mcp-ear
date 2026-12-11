@@ -221,7 +221,12 @@ def summarize(times: np.ndarray, scores: np.ndarray, offset: float = 0.0, top: i
     cats: dict[str, int] = {}
     silent = 0
     for row in scores:
-        best = next((int(j) for j in np.argsort(row)[::-1] if names[j] not in GENERIC or names[j] == "Speech"), None)
+        order = np.argsort(row)[::-1]
+        best = next((int(j) for j in order if names[j] not in GENERIC or names[j] == "Speech"), None)
+        if best is None or row[best] < 0.1:
+            # nothing specific is clear: a confident generic label ("Music", "Vehicle") still counts
+            best = next((int(j) for j in order if names[j] in GENERIC and names[j] not in SPACE
+                         and category(int(j)) != "noise & artifact"), None)
         if best is None or row[best] < 0.1 or names[best] == "Silence":
             silent += 1
             continue

@@ -76,6 +76,9 @@ def perceive(path: str, start: float = 0.0, duration: float | None = 60.0, words
     times, scores, emb = yamnet.classify(y16)
     scene = sounds.summarize(times, scores, offset=start)
     feel = perception.psychoacoustics(y22, PERCEPTION_SR)
+    raw = ys if ys is not None else y22
+    feel["clipped_pct"] = round(100 * float(np.mean(np.abs(raw) >= 0.999)), 3)
+    feel["peak_over_full_scale"] = bool(np.abs(raw).max() > 1.0)  # decoded overs: hard-limited/clipped master
     loud = perception.lufs(ys if ys is not None and ys.ndim == 2 else y22, PERCEPTION_SR)
     bg = perception.background_foreground(y22, PERCEPTION_SR)
     jumps = perception.startles(y22, PERCEPTION_SR)
@@ -150,7 +153,7 @@ def _narrative(r: dict, dur: float) -> list[str]:
     if scene.get("acoustic_space_guess"):
         where = next(iter(scene["acoustic_space_guess"])) + "; "
     main_cats = [f"{k} ({int(v)}%)" for k, v in cats.items() if v >= 8 and not k.startswith("silence")]
-    gist = f"Gist: {where}{dur:.1f} s of " if dur < 10 else f"Gist: {where}{dur:.0f} s of " + (_join(main_cats) if main_cats else "mostly quiet / unclear sound")
+    gist = (f"Gist: {where}{dur:.1f} s of " if dur < 10 else f"Gist: {where}{dur:.0f} s of ") + (_join(main_cats) if main_cats else "mostly quiet / unclear sound")
     if cats.get("silence / nothing recognizable", 0) >= 30:
         gist += f", with silence or unrecognizable sound {int(cats['silence / nothing recognizable'])}% of the time"
     out.append(gist + ".")
@@ -222,12 +225,20 @@ def _narrative(r: dict, dur: float) -> list[str]:
         out.append("Music: " + "; ".join(desc) + ".")
 
     # 6. background
-    out.append(f"Background: {bg['background_character']}; {bg['clarity']}.")
+    music_share = cats.get("music", 0) + cats.get("singing", 0)
+    if music_share >= 70:
+        out.append("Background: the music fills the whole clip, so there is no separate background "
+                   "to hear (any other sound would be masked by it).")
+    else:
+        out.append(f"Background: {bg['background_character']}; {bg['clarity']}.")
 
     # 7. feel
     iw = feel["in_words"]
     out.append(f"Feel: {iw['loudness']} (at a typical listening volume), {iw['sharpness']}, {iw['roughness']}, "
-               f"{iw['fluctuation']}, {iw['tonality']}; overall {iw['pleasantness']}.")
+               f"{iw['fluctuation']}, {iw['tonality']}; overall {iw['pleasantness']}"
+               + ("; audibly clipped / distorted in places" if feel.get("clipped_pct", 0) > 0.1 else
+                  "; peaks go over full scale (a hard-limited or clipped master: may sound squashed or crunchy)"
+                  if feel.get("peak_over_full_scale") else "") + ".")
 
     # 8. space and motion
     sp = r["space"]

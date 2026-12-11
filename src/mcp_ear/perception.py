@@ -424,9 +424,14 @@ def startles(y: np.ndarray, sr: int, jump_db: float = 15.0) -> list[dict]:
     top = db.max()
     out, last = [], -1e9
     cs = np.concatenate([[0], np.cumsum(p)])
+    # A file that starts with sound isn't a startle: need 0.3 s of real audio before a jump.
+    started = np.argmax(db > -80) if np.any(db > -80) else n
     for i in range(5, n):
-        a = max(0, i - 50)
+        if i - started < 30:
+            continue
+        a = max(started, i - 50)
         before = _db((cs[i - 3] - cs[a]) / max(i - 3 - a, 1)) if i - 3 > a else db[a]
+        before = max(before, -70.0)  # jumps out of near-digital silence aren't 80 dB to the ear
         if db[i] - before >= jump_db and db[i] >= top - 20 and db[i] > -45:
             t = i * hop / sr
             if t - last > 0.3:
